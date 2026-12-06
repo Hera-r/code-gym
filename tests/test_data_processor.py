@@ -1,0 +1,70 @@
+from typing import Any
+
+import pytest
+
+from dataprocessor.data_processor import DataProcessor, NumericProcessor
+
+
+def test_data_processor_is_abstract() -> None:
+    with pytest.raises(TypeError):
+        DataProcessor()
+
+
+@pytest.mark.parametrize(
+    "data",
+    [0, 42, -7, 2.5, -0.1, 1e10, [1, 2, 3], [1.5, 2.5], [1, 2.5, -3], []],
+)
+def test_numeric_validate_accepts_numbers(data: Any) -> None:
+    assert NumericProcessor().validate(data) is True
+
+
+@pytest.mark.parametrize(
+    "data",
+    ["hello", "42", None, True, False, {"a": 1}, [1, "2"], [1, True], [[1, 2]]],
+)
+def test_numeric_validate_rejects_non_numbers(data: Any) -> None:
+    assert NumericProcessor().validate(data) is False
+
+
+@pytest.mark.parametrize("data", ["hello", None, True, [1, "2"], [[1]]])
+def test_numeric_ingest_raises_on_invalid_data(data: Any) -> None:
+    processor = NumericProcessor()
+    with pytest.raises(TypeError, match="Invalid numeric data"):
+        processor.ingest(data)
+    assert processor.output() == (0, "")
+
+
+def test_output_returns_oldest_first() -> None:
+    processor = NumericProcessor()
+    processor.ingest(2.5)
+    processor.ingest(3)
+    processor.ingest(7)
+
+    assert processor.output() == (0, "2.5")
+    assert processor.output() == (1, "3")
+    assert processor.output() == (2, "7")
+
+
+def test_ingest_list_stores_each_item_separately() -> None:
+    processor = NumericProcessor()
+    processor.ingest(10)
+    processor.ingest([1, 2.5, -3])
+
+    assert processor.output() == (0, "10")
+    assert processor.output() == (1, "1")
+    assert processor.output() == (2, "2.5")
+    assert processor.output() == (3, "-3")
+    assert processor.output() == (0, "")
+
+
+def test_output_on_empty_processor() -> None:
+    assert NumericProcessor().output() == (0, "")
+
+
+def test_rank_keeps_increasing_after_output() -> None:
+    processor = NumericProcessor()
+    processor.ingest(10)
+    assert processor.output() == (0, "10")
+
+    processor.ingest(20)
+    assert processor.output() == (1, "20")
