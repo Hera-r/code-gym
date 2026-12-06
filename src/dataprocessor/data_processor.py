@@ -51,3 +51,23 @@ class TextProcessor(DataProcessor):
             self.data.append((self.counter, item))
             self.counter += 1
 
+
+class LogProcessor(DataProcessor):
+    def validate(self, data: Any) -> bool:
+        items = data if isinstance(data, list) else [data]
+        return all(
+            isinstance(item, dict)
+            and all(
+                isinstance(key, str) and isinstance(value, str)
+                for key, value in item.items()
+            )
+            for item in items
+        )
+
+    def ingest(self, data: Any) -> None:
+        if not self.validate(data):
+            raise TypeError(f"Invalid log data: {data!r}")
+        items = data if isinstance(data, list) else [data]
+        for item in items:
+            self.data.append((self.counter, ": ".join(item.values())))
+            self.counter += 1
