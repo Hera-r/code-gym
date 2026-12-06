@@ -29,7 +29,7 @@ class NumericProcessor(DataProcessor):
             for item in items
         )
 
-    def ingest(self, data: int | float | list[int | float]) -> None:
+    def ingest(self, data: Any) -> None:
         if not self.validate(data):
             raise TypeError(f"Invalid numeric data: {data!r}")
         items = data if isinstance(data, list) else [data]
