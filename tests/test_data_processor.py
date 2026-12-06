@@ -2,7 +2,11 @@ from typing import Any
 
 import pytest
 
-from dataprocessor.data_processor import DataProcessor, NumericProcessor
+from dataprocessor.data_processor import (
+    DataProcessor,
+    NumericProcessor,
+    TextProcessor,
+)
 
 
 def test_data_processor_is_abstract() -> None:
@@ -68,3 +72,68 @@ def test_rank_keeps_increasing_after_output() -> None:
 
     processor.ingest(20)
     assert processor.output() == (1, "20")
+
+
+@pytest.mark.parametrize(
+    "data",
+    ["hello", "", "42", "Hello World", ["a", "b"], ["hello", ""], []],
+)
+def test_text_validate_accepts_strings(data: Any) -> None:
+    assert TextProcessor().validate(data) is True
+
+
+@pytest.mark.parametrize(
+    "data",
+    [42, 2.5, None, True, {"a": "b"}, ["a", 1], ["a", None], [["a"]]],
+)
+def test_text_validate_rejects_non_strings(data: Any) -> None:
+    assert TextProcessor().validate(data) is False
+
+
+@pytest.mark.parametrize("data", [42, None, True, ["a", 1], [["a"]]])
+def test_text_ingest_raises_on_invalid_data(data: Any) -> None:
+    processor = TextProcessor()
+    with pytest.raises(TypeError, match="Invalid text data"):
+        processor.ingest(data)
+    assert processor.output() == (0, "")
+
+
+def test_text_output_returns_oldest_first() -> None:
+    processor = TextProcessor()
+    processor.ingest("Hello")
+    processor.ingest("World")
+
+    assert processor.output() == (0, "Hello")
+    assert processor.output() == (1, "World")
+    assert processor.output() == (0, "")
+
+
+def test_text_ingest_list_stores_each_item_separately() -> None:
+    processor = TextProcessor()
+    processor.ingest("first")
+    processor.ingest(["a", "b", "c"])
+
+    assert processor.output() == (0, "first")
+    assert processor.output() == (1, "a")
+    assert processor.output() == (2, "b")
+    assert processor.output() == (3, "c")
+    assert processor.output() == (0, "")
+
+
+def test_text_rank_keeps_increasing_after_output() -> None:
+    processor = TextProcessor()
+    processor.ingest("one")
+    assert processor.output() == (0, "one")
+
+    processor.ingest("two")
+    assert processor.output() == (1, "two")
+
+
+def test_processors_are_independent() -> None:
+    numeric = NumericProcessor()
+    text = TextProcessor()
+    numeric.ingest(1)
+    text.ingest("a")
+
+    assert numeric.output() == (0, "1")
+    assert text.output() == (0, "a")
