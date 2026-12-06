@@ -36,3 +36,18 @@ class NumericProcessor(DataProcessor):
         for item in items:
             self.data.append((self.counter, str(item)))
             self.counter += 1
+
+
+class TextProcessor(DataProcessor):
+    def validate(self, data: Any) -> bool:
+        items = data if isinstance(data, list) else [data]
+        return all(isinstance(item, str) for item in items)
+
+    def ingest(self, data: Any) -> None:
+        if not self.validate(data):
+            raise TypeError(f"Invalid text data: {data!r}")
+        items = data if isinstance(data, list) else [data]
+        for item in items:
+            self.data.append((self.counter, item))
+            self.counter += 1
+
