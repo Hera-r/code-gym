@@ -4,6 +4,7 @@ import pytest
 
 from dataprocessor.data_processor import (
     DataProcessor,
+    LogProcessor,
     NumericProcessor,
     TextProcessor,
 )
@@ -137,3 +138,76 @@ def test_processors_are_independent() -> None:
 
     assert numeric.output() == (0, "1")
     assert text.output() == (0, "a")
+
+
+@pytest.mark.parametrize(
+    "data",
+    [
+        {"level": "ERROR", "message": "Disk full"},
+        {"user": "admin"},
+        {},
+        [{"level": "INFO"}, {"level": "WARNING", "message": "Low memory"}],
+        [],
+    ],
+)
+def test_log_validate_accepts_string_dicts(data: Any) -> None:
+    assert LogProcessor().validate(data) is True
+
+
+@pytest.mark.parametrize(
+    "data",
+    [
+        "ERROR",
+        42,
+        None,
+        {"level": 1},
+        {1: "ERROR"},
+        {"level": None},
+        [{"level": "INFO"}, "ERROR"],
+        [{"level": "INFO"}, {"code": 500}],
+        [[{"level": "INFO"}]],
+    ],
+)
+def test_log_validate_rejects_invalid_data(data: Any) -> None:
+    assert LogProcessor().validate(data) is False
+
+
+@pytest.mark.parametrize(
+    "data", ["ERROR", None, {"level": 1}, [{"level": "INFO"}, "ERROR"]]
+)
+def test_log_ingest_raises_on_invalid_data(data: Any) -> None:
+    processor = LogProcessor()
+    with pytest.raises(TypeError, match="Invalid log data"):
+        processor.ingest(data)
+    assert processor.output() == (0, "")
+
+
+def test_log_ingest_converts_dict_to_string() -> None:
+    processor = LogProcessor()
+    processor.ingest({"log_level": "ERROR", "log_message": "Disk full"})
+
+    assert processor.output() == (0, "ERROR: Disk full")
+    assert processor.output() == (0, "")
+
+
+def test_log_ingest_list_stores_each_dict_separately() -> None:
+    processor = LogProcessor()
+    processor.ingest(
+        [
+            {"log_level": "NOTICE", "log_message": "Connection to server"},
+            {"log_level": "ERROR", "log_message": "Unauthorized access!!"},
+        ]
+    )
+
+    assert processor.output() == (0, "NOTICE: Connection to server")
+    assert processor.output() == (1, "ERROR: Unauthorized access!!")
+    assert processor.output() == (0, "")
+
+
+def test_log_rank_keeps_increasing_after_output() -> None:
+    processor = LogProcessor()
+    processor.ingest({"log_level": "INFO", "log_message": "Started"})
+    assert processor.output() == (0, "INFO: Started")
+
+    processor.ingest({"log_level": "ERROR", "log_message": "Crashed"})
+    assert processor.output() == (1, "ERROR: Crashed")
