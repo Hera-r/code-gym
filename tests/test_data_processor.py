@@ -7,7 +7,7 @@ from dataprocessor.data_processor import DataProcessor, NumericProcessor
 
 def test_data_processor_is_abstract() -> None:
     with pytest.raises(TypeError):
-        DataProcessor()
+        DataProcessor()  # type: ignore[abstract]
 
 
 @pytest.mark.parametrize(
