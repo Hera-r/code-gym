@@ -23,12 +23,17 @@ def run_battle(first: CreatureFactory, second: CreatureFactory) -> None:
     print(b.attack())
 
 
-def test_package_only_exposes_factories() -> None:
+def test_package_hides_concrete_creatures() -> None:
     assert sorted(creaturefactory.__all__) == [
+        "AggressiveStrategy",
         "AquaFactory",
+        "BattleStrategy",
         "CreatureFactory",
+        "DefensiveStrategy",
         "FlameFactory",
         "HealingCreatureFactory",
+        "InvalidStrategyError",
+        "NormalStrategy",
         "TransformCreatureFactory",
     ]
     for name in (
