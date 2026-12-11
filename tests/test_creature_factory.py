@@ -28,8 +28,19 @@ def test_package_only_exposes_factories() -> None:
         "AquaFactory",
         "CreatureFactory",
         "FlameFactory",
+        "HealingCreatureFactory",
+        "TransformCreatureFactory",
     ]
-    for name in ("Flameling", "Pyrodon", "Aquabub", "Torragon"):
+    for name in (
+        "Flameling",
+        "Pyrodon",
+        "Aquabub",
+        "Torragon",
+        "Sproutling",
+        "Bloomelle",
+        "Shiftling",
+        "Morphagon",
+    ):
         assert not hasattr(creaturefactory, name)
 
 
