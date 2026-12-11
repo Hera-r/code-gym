@@ -1,5 +1,6 @@
 from typing import Any
 
+from datapipeline.data_pipeline import ExportPlugin
 from dataprocessor.data_processor import DataProcessor
 
 
@@ -30,3 +31,11 @@ class DataStream:
                 f"{name}: total {proc.counter} items processed, "
                 f"remaining {len(proc.data)} on processor"
             )
+
+    def output_pipeline(self, nb: int, plugin: ExportPlugin) -> None:
+        for proc in self.processors:
+            data: list[tuple[int, str]] = []
+            while len(data) < nb and proc.data:
+                data.append(proc.output())
+            if data:
+                plugin.process_output(data)
