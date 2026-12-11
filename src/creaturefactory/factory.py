@@ -1,6 +1,16 @@
 from abc import ABC, abstractmethod
 
-from .creature import Aquabub, Creature, Flameling, Pyrodon, Torragon
+from .creature import (
+    Aquabub,
+    Bloomelle,
+    Creature,
+    Flameling,
+    Morphagon,
+    Pyrodon,
+    Shiftling,
+    Sproutling,
+    Torragon,
+)
 
 
 class CreatureFactory(ABC):
@@ -25,3 +35,19 @@ class AquaFactory(CreatureFactory):
 
     def create_evolved(self) -> Creature:
         return Torragon()
+
+
+class HealingCreatureFactory(CreatureFactory):
+    def create_base(self) -> Sproutling:
+        return Sproutling()
+
+    def create_evolved(self) -> Bloomelle:
+        return Bloomelle()
+
+
+class TransformCreatureFactory(CreatureFactory):
+    def create_base(self) -> Shiftling:
+        return Shiftling()
+
+    def create_evolved(self) -> Morphagon:
+        return Morphagon()

@@ -1,3 +1,15 @@
-from .factory import AquaFactory, CreatureFactory, FlameFactory
+from .factory import (
+    AquaFactory,
+    CreatureFactory,
+    FlameFactory,
+    HealingCreatureFactory,
+    TransformCreatureFactory,
+)
 
-__all__ = ["AquaFactory", "CreatureFactory", "FlameFactory"]
+__all__ = [
+    "AquaFactory",
+    "CreatureFactory",
+    "FlameFactory",
+    "HealingCreatureFactory",
+    "TransformCreatureFactory",
+]
