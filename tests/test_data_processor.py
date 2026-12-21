@@ -34,8 +34,9 @@ def test_numeric_validate_rejects_non_numbers(data: Any) -> None:
 @pytest.mark.parametrize("data", ["hello", None, True, [1, "2"], [[1]]])
 def test_numeric_ingest_raises_on_invalid_data(data: Any) -> None:
     processor = NumericProcessor()
-    with pytest.raises(TypeError, match="Invalid numeric data"):
+    with pytest.raises(TypeError) as exc_info:
         processor.ingest(data)
+    assert str(exc_info.value) == f"Invalid numeric data: {data!r}"
     assert processor.output() == (0, "")
 
 
@@ -94,8 +95,9 @@ def test_text_validate_rejects_non_strings(data: Any) -> None:
 @pytest.mark.parametrize("data", [42, None, True, ["a", 1], [["a"]]])
 def test_text_ingest_raises_on_invalid_data(data: Any) -> None:
     processor = TextProcessor()
-    with pytest.raises(TypeError, match="Invalid text data"):
+    with pytest.raises(TypeError) as exc_info:
         processor.ingest(data)
+    assert str(exc_info.value) == f"Invalid text data: {data!r}"
     assert processor.output() == (0, "")
 
 
@@ -177,8 +179,9 @@ def test_log_validate_rejects_invalid_data(data: Any) -> None:
 )
 def test_log_ingest_raises_on_invalid_data(data: Any) -> None:
     processor = LogProcessor()
-    with pytest.raises(TypeError, match="Invalid log data"):
+    with pytest.raises(TypeError) as exc_info:
         processor.ingest(data)
+    assert str(exc_info.value) == f"Invalid log data: {data!r}"
     assert processor.output() == (0, "")
 
 

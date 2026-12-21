@@ -83,20 +83,22 @@ def test_defensive_strategy_attacks_then_heals() -> None:
 
 def test_aggressive_strategy_rejects_invalid_creature() -> None:
     creature = FlameFactory().create_base()
-    with pytest.raises(
-        InvalidStrategyError,
-        match="Invalid Creature 'Flameling' for this aggressive strategy",
-    ):
+    with pytest.raises(InvalidStrategyError) as exc_info:
         AggressiveStrategy().act(creature)
+    assert (
+        str(exc_info.value)
+        == "Invalid Creature 'Flameling' for this aggressive strategy"
+    )
 
 
 def test_defensive_strategy_rejects_invalid_creature() -> None:
     creature = TransformCreatureFactory().create_base()
-    with pytest.raises(
-        InvalidStrategyError,
-        match="Invalid Creature 'Shiftling' for this defensive strategy",
-    ):
+    with pytest.raises(InvalidStrategyError) as exc_info:
         DefensiveStrategy().act(creature)
+    assert (
+        str(exc_info.value)
+        == "Invalid Creature 'Shiftling' for this defensive strategy"
+    )
 
 
 def test_tournament_uses_each_strategy() -> None:

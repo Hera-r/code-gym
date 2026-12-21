@@ -34,8 +34,9 @@ def test_spell_reducer_single_spell_returns_it() -> None:
 
 
 def test_spell_reducer_unknown_operation_raises() -> None:
-    with pytest.raises(ValueError, match="Unknown operation: 'pow'"):
+    with pytest.raises(ValueError) as exc_info:
         spell_reducer([1, 2], "pow")
+    assert str(exc_info.value) == "Unknown operation: 'pow'"
 
 
 # partial_enchanter

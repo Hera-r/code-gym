@@ -42,5 +42,6 @@ def test_top_vendors(
 def test_top_vendors_negative_n(n: int) -> None:
     sales = {"Hery": 300, "Fidy": 120}
 
-    with pytest.raises(ValueError, match="n must be greater than or equal to 0"):
+    with pytest.raises(ValueError) as exc_info:
         top_vendors(sales, n)
+    assert str(exc_info.value) == "n must be greater than or equal to 0"

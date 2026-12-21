@@ -10,7 +10,8 @@ def test_greet_success() -> None:
 
 @pytest.mark.parametrize("name", ["", " ", "Barbe Noir", "  SpacesBefore"])
 def test_greet_invalid_inputs(name: str) -> None:
-    with pytest.raises(
-        ValueError, match="The input string cannot be empty or contain any spaces"
-    ):
+    with pytest.raises(ValueError) as exc_info:
         greet(name)
+    assert (
+        str(exc_info.value) == "The input string cannot be empty or contain any spaces"
+    )
